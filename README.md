@@ -3,6 +3,8 @@
 **Exura.php** is an HTTP API micro-framework for PHP: a route, a function, a JSON response — in an *Express-like* style.
 Part of the **Exura series** — the power of a modern API framework in a single, super-light file.
 
+> **Lore:** docs and how to work on Exura — [realms/exura](https://github.com/devneet-id/lore/tree/main/realms/exura) · members: [LAWS.md](https://github.com/devneet-id/lore/blob/main/LAWS.md)
+
 ## ✨ Key Features
 
 - ⚡ **Simple routing** — `Exura::module($method, $route, $callback)`; method can be a list (`['PUT', 'PATCH']`), route matches from the start with `*` as wildcard (`user/*`); works with `index.php?/route` or a rewritten path, no server config required.
