@@ -71,7 +71,8 @@ class ExuraEnvironment {
 
     $rawInput = file_get_contents('php://input');
     if (self::isJson($rawInput)) {
-      $method = json_decode($rawInput, true) ?? [];
+      // big integers stay strings, so no digit is lost
+      $method = json_decode($rawInput, true, 512, JSON_BIGINT_AS_STRING) ?? [];
     } else {
       parse_str($rawInput, $method);
     }
