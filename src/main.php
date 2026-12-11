@@ -55,7 +55,8 @@ class Exura {
     if ($key === null) {
       return $getMethod;
     }
-    return $getMethod[$key] ?? $fail;
+    // a key sent as null is present: only a missing key gets the default
+    return array_key_exists($key, $getMethod) ? $getMethod[$key] : $fail;
   }
 
   public static function state( $code ) {
