@@ -20,6 +20,12 @@ class Exura {
         ExuraEnvironment::setMethod();
         ExuraEnvironment::setError(); // errors of the route become JSON
 
+        // a JSON content type with a body that does not decode: 400, the route does not run
+        if (ExuraEnvironment::$bodyError) {
+          ExuraEnvironment::setResponse('error', ['message' => 'invalid JSON body']);
+          self::return([], 400);
+        }
+
         try {
           self::state(200);
           ExuraEnvironment::setResponse($execute());
