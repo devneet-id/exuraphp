@@ -72,7 +72,9 @@ class ExuraEnvironment {
     $rawInput = file_get_contents('php://input');
     if (self::isJson($rawInput)) {
       // big integers stay strings, so no digit is lost
-      $method = json_decode($rawInput, true, 512, JSON_BIGINT_AS_STRING) ?? [];
+      $decoded = json_decode($rawInput, true, 512, JSON_BIGINT_AS_STRING);
+      // a body that is not an object or a list (42, "text", true) gives no keys
+      $method = is_array($decoded) ? $decoded : [];
     } else {
       parse_str($rawInput, $method);
     }
