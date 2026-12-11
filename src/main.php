@@ -20,6 +20,12 @@ class Exura {
         ExuraEnvironment::setMethod();
         ExuraEnvironment::setError(); // errors of the route become JSON
 
+        // a JSON content type with a body that does not decode: 400, the route does not run
+        if (ExuraEnvironment::$bodyError) {
+          ExuraEnvironment::setResponse('error', ['message' => 'invalid JSON body']);
+          self::return([], 400);
+        }
+
         try {
           self::state(200);
           ExuraEnvironment::setResponse($execute());
@@ -55,7 +61,8 @@ class Exura {
     if ($key === null) {
       return $getMethod;
     }
-    return $getMethod[$key] ?? $fail;
+    // a key sent as null is present: only a missing key gets the default
+    return array_key_exists($key, $getMethod) ? $getMethod[$key] : $fail;
   }
 
   public static function state( $code ) {
