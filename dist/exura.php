@@ -17,6 +17,8 @@ class ExuraEnvironment {
   public static $method = [];
   public static $response = [];
   public static $notice = [];
+  // set when a JSON content type comes with a body that does not decode
+  public static $bodyError = false;
   
   
   public static function initialize() {
@@ -57,8 +59,15 @@ class ExuraEnvironment {
     $method   = [];
     $uriQuery = $_SERVER['QUERY_STRING'] ?? '';
     $rawInput = file_get_contents('php://input');
-    if (self::isJson($rawInput)) {
-      $method = json_decode($rawInput, true) ?? [];
+    $contentType = strtolower($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
+    self::$bodyError = str_contains($contentType, 'json') && trim($rawInput) !== '' && !self::isJson($rawInput);
+    if (self::$bodyError) {
+      // broken JSON is not read as a form; the route answers 400
+    } elseif (self::isJson($rawInput)) {
+      // big integers stay strings, so no digit is lost
+      $decoded = json_decode($rawInput, true, 512, JSON_BIGINT_AS_STRING);
+      // a body that is not an object or a list (42, "text", true) gives no keys
+      $method = is_array($decoded) ? $decoded : [];
     } else {
       parse_str($rawInput, $method);
     }
@@ -202,6 +211,11 @@ class Exura {
         
         ExuraEnvironment::setMethod();
         ExuraEnvironment::setError(); // errors of the route become JSON
+        // a JSON content type with a body that does not decode: 400, the route does not run
+        if (ExuraEnvironment::$bodyError) {
+          ExuraEnvironment::setResponse('error', ['message' => 'invalid JSON body']);
+          self::return([], 400);
+        }
         try {
           self::state(200);
           ExuraEnvironment::setResponse($execute());
@@ -233,7 +247,8 @@ class Exura {
     if ($key === null) {
       return $getMethod;
     }
-    return $getMethod[$key] ?? $fail;
+    // a key sent as null is present: only a missing key gets the default
+    return array_key_exists($key, $getMethod) ? $getMethod[$key] : $fail;
   }
   public static function state( $code ) {
     http_response_code($code);
